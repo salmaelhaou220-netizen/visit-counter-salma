@@ -1,0 +1,31 @@
+name: Deploy Node.js - SALMA
+
+on:
+  push:
+    branches:
+      - main  # Se déclenche quand vous envoyez du code sur la branche main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v3
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Créer l'archive pour le déploiement
+        run: zip -r app.zip . -x "*.git*" # On compresse tout sauf les fichiers git
+
+      - name: Déployer sur Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: app.zip
